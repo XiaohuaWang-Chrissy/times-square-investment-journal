@@ -368,7 +368,13 @@ async function main() {
 	const previousBySlug = new Map(previous.posts.map((p) => [p.slug, p]));
 	const taxonomy = JSON.parse(await readFile(path.join(DATA, 'taxonomy.json'), 'utf8'));
 	const taken = new Set(archive.map((p) => p.slug));
-	const authorByName = new Map(Object.entries(taxonomy.authors).map(([slug, a]) => [a.name.trim().toLowerCase(), slug]));
+	// Match form names to existing archive authors, including names fixed by hand in editorial.json
+	// (some WordPress accounts only had a username, e.g. "chrissywang70" → "Chrissy Wang").
+	const editorial = JSON.parse(await readFile(path.join(DATA, 'editorial.json'), 'utf8'));
+	const authorByName = new Map([
+		...Object.entries(taxonomy.authors).map(([slug, a]) => [a.name.trim().toLowerCase(), slug]),
+		...Object.entries(editorial.names?.authors ?? {}).map(([slug, name]) => [name.trim().toLowerCase(), slug])
+	]);
 
 	const posts = [];
 	const authors = { ...(previous.authors ?? {}) };
