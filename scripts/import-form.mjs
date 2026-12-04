@@ -94,8 +94,9 @@ const isTrue = (v) => /^(true|yes|y|1)$/i.test((v ?? '').trim());
 function sheetDate(value) {
 	const us = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
 	if (us) return `${us[3]}-${us[1].padStart(2, '0')}-${us[2].padStart(2, '0')}`;
-	const iso = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
-	return iso ? iso.slice(1).join('-') : null;
+	// Sheets in Chinese locale write "2026-12-3 下午09:43:20": month and day aren't zero-padded.
+	const iso = value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+	return iso ? `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}` : null;
 }
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
