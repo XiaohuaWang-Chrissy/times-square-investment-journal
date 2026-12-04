@@ -123,16 +123,18 @@ const exists = (f) => access(f).then(() => true, () => false);
  */
 async function saveImage(url, name) {
 	for (const ext of ['jpg', 'png']) if (await exists(path.join(IMG_DIR, `${name}.${ext}`))) return `/img/form/${name}.${ext}`;
-	const res = await fetch(url);
-	const type = (res.headers.get('content-type') ?? '').split(';')[0];
-	if (!res.ok || !type.startsWith('image/')) throw new Error(`not an image (HTTP ${res.status}, ${type || 'no type'})`);
 	let img;
 	let hasAlpha;
 	try {
-		img = sharp(Buffer.from(await res.arrayBuffer()), { animated: false });
-		({ hasAlpha } = await img.metadata());
-	} catch {
-		throw new Error(`can't read this ${type} file; please upload a JPEG or PNG`);
+		({ img, hasAlpha } = await readImage(url));
+	} catch (e) {
+		// iPhone HEIC photos (and other formats sharp can't decode) come from Drive as
+		// application/octet-stream. Drive renders its own JPEG of them, so use that instead.
+		const id = url.startsWith(DRIVE) && driveId(url);
+		if (!id) throw e;
+		({ img, hasAlpha } = await readImage(`${DRIVE}/thumbnail?id=${id}&sz=w1800`).catch(() => {
+			throw new Error(`${e.message}; Drive couldn't convert it either, please upload a JPEG or PNG`);
+		}));
 	}
 	img = img.rotate().resize({ width: 1800, height: 1800, fit: 'inside', withoutEnlargement: true }).toColourspace('srgb');
 	const ext = hasAlpha ? 'png' : 'jpg';
@@ -140,6 +142,20 @@ async function saveImage(url, name) {
 	await mkdir(IMG_DIR, { recursive: true });
 	await writeFile(path.join(IMG_DIR, `${name}.${ext}`), data);
 	return `/img/form/${name}.${ext}`;
+}
+
+async function readImage(url) {
+	const res = await fetch(url);
+	const type = (res.headers.get('content-type') ?? '').split(';')[0];
+	if (!res.ok || !type.startsWith('image/')) throw new Error(`not an image (HTTP ${res.status}, ${type || 'no type'})`);
+	try {
+		const img = sharp(Buffer.from(await res.arrayBuffer()), { animated: false });
+		const { hasAlpha, compression } = await img.metadata();
+		if (compression === 'hevc') throw new Error('HEIC'); // sharp's prebuilt binaries can't decode HEVC
+		return { img, hasAlpha };
+	} catch {
+		throw new Error(`can't read this ${type} file`);
+	}
 }
 
 const driveId = (link) => link.match(/[?&]id=([\w-]+)/)?.[1] ?? link.match(/\/d\/([\w-]+)/)?.[1] ?? null;
