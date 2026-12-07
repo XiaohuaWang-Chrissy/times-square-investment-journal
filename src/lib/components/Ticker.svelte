@@ -11,7 +11,7 @@
 
 {#if items.length}
 	<section class="ticker" aria-label="Companies in this edition">
-		<div class="label"><i></i>In this edition</div>
+		<div class="tag"><span>In this edition</span></div>
 		<div class="tape">
 			<div class="track">
 				{#each [false, true] as copy (copy)}
@@ -32,41 +32,20 @@
 	.ticker {
 		background: var(--band);
 		color: var(--band-ink);
-		position: relative;
 		overflow: hidden;
 		display: flex;
 		align-items: stretch;
 	}
-	/* Dot-matrix screen texture */
-	.ticker::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		background-image: radial-gradient(rgba(0, 0, 0, 0.55) 30%, transparent 31%);
-		background-size: 3px 3px;
-		mix-blend-mode: multiply;
-		opacity: 0.55;
-	}
-	.label {
+	.tag {
 		flex: none;
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		padding: 0 16px 0 var(--gutter);
-		font: 500 11px/1 var(--f-ui);
-		letter-spacing: 0.14em;
+		padding: 0 18px 0 var(--gutter);
+		font: var(--t-label);
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
 		color: var(--band);
 		background: var(--orange);
-		position: relative;
-		z-index: 1;
-	}
-	.label i {
-		width: 6px;
-		height: 6px;
-		border-radius: 50%;
-		background: var(--band);
 	}
 	.tape {
 		overflow: hidden;
@@ -90,16 +69,15 @@
 		align-items: baseline;
 		gap: 10px;
 		padding: 12px 22px;
-		font: 400 13px/1.2 var(--f-mono);
+		font: var(--t-meta);
 		white-space: nowrap;
 		color: var(--band-ink);
-		border-right: 1px solid rgba(255, 255, 255, 0.08);
+		border-right: 1px solid rgba(255, 255, 255, 0.1);
 	}
 	b {
-		color: var(--orange);
-		font-weight: 500;
+		font: var(--t-label);
 		letter-spacing: 0.04em;
-		text-shadow: 0 0 8px rgba(255, 178, 26, 0.45);
+		color: var(--orange);
 	}
 	a:hover span {
 		text-decoration: underline;
@@ -108,6 +86,16 @@
 	@keyframes tape {
 		to {
 			transform: translateX(-50%);
+		}
+	}
+	/* On phones the label would take a third of the width; a strip of orange keeps the look. */
+	@media (max-width: 600px) {
+		.tag {
+			width: 6px;
+			padding: 0;
+		}
+		.tag span {
+			display: none;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

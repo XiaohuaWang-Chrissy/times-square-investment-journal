@@ -1,25 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { url } from '#lib/site.ts';
+	import { todayInNewYork, url } from '#lib/site.ts';
 
+	// Front page only; other pages get the compact header in SiteNav.
 	let { stuck = $bindable(false) }: { stuck?: boolean } = $props();
 
 	// Today's date in New York. Pages are prerendered, so the browser refreshes it on load
 	// and keeps it current past midnight for tabs left open.
-	const nyDate = () =>
-		new Date().toLocaleDateString('en-US', {
-			weekday: 'long',
-			year: 'numeric',
-			month: 'long',
-			day: 'numeric',
-			timeZone: 'America/New_York'
-		});
-	let today = $state(nyDate());
+	let today = $state(todayInNewYork());
 	let mast: HTMLElement;
 
 	onMount(() => {
-		today = nyDate();
-		const tick = setInterval(() => (today = nyDate()), 60_000);
+		today = todayInNewYork();
+		const tick = setInterval(() => (today = todayInNewYork()), 60_000);
 		const io = new IntersectionObserver(([e]) => (stuck = !e.isIntersecting));
 		io.observe(mast);
 		return () => {
@@ -29,65 +22,41 @@
 	});
 </script>
 
-<div class="util">
-	<div class="wrap">
-		<span>{today}</span>
-		<span class="coords">Times Square, New York <span>40.7580° N, 73.9855° W</span></span>
-		<a href={url('/feed.xml')}>RSS feed</a>
-	</div>
-</div>
-
 <header class="mast" bind:this={mast}>
 	<div class="wrap">
 		<a class="wordmark" href={url('/')} aria-label="Times Square Investment Journal, home">
-			<span>Times Square</span>
+			<span class="first">Times Square</span>
 			<span>Investment <em>Journal</em></span>
 		</a>
 		<div class="side">
 			<p class="tagline">A take on business from Times Square</p>
-			<p class="edition">Sponsored by NYC News Service and CUNY Newmark J-School</p>
+			<p class="dateline">{today}</p>
+			<p class="sponsor">Sponsored by NYC News Service and CUNY Newmark J&#8209;School</p>
 		</div>
 	</div>
 </header>
 
 <style>
-	.util {
-		border-bottom: 1px solid var(--rule);
-		font: 500 12px/1 var(--f-ui);
-		color: var(--muted);
-	}
-	.util .wrap {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 16px;
-		padding-block: 10px;
-		flex-wrap: wrap;
-	}
-	.coords span {
-		margin-left: 12px;
-		font-family: var(--f-mono);
-		font-weight: 400;
-		letter-spacing: 0.02em;
-	}
-	.util a:hover {
-		color: var(--ink);
-	}
 	.mast .wrap {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		align-items: end;
 		gap: 24px;
-		padding-block: 28px 18px;
+		padding-block: 36px 20px;
 	}
 	.wordmark {
 		font-family: var(--f-display);
-		font-size: clamp(34px, 6.4vw, 84px);
+		font-size: clamp(30px, 6.4vw + 12px, 84px);
 		line-height: 0.92;
 		letter-spacing: -0.015em;
 	}
 	.wordmark span {
 		display: block;
+	}
+	/* Optical alignment: the T's stem sits well inside its crossbar, so with both lines set flush
+	   left "Times" looks indented. Hang the first line until the T's stem stands over the I's. */
+	.wordmark .first {
+		margin-left: -0.19em;
 	}
 	.wordmark em {
 		font-style: normal;
@@ -96,30 +65,39 @@
 	.side {
 		text-align: right;
 		display: grid;
-		gap: 6px;
-		padding-bottom: 6px;
+		gap: 2px;
+		padding-bottom: 4px;
 	}
+	/* All three lines in the text serif, like a printed masthead: the motto in italic, then the
+	   date and the sponsors in small upright type. */
 	.tagline {
-		font: italic 400 17px/1.3 var(--f-text);
+		font: italic 400 19px/1.3 var(--f-text);
 		color: var(--ink-2);
+		margin-bottom: 6px;
 	}
-	.edition {
-		font: 500 11px/1 var(--f-ui);
-		text-transform: uppercase;
-		letter-spacing: 0.14em;
+	.dateline,
+	.sponsor {
+		font: 400 15px/1.4 var(--f-text);
+		text-wrap: balance;
+	}
+	.dateline {
+		color: var(--ink);
+	}
+	.sponsor {
 		color: var(--muted);
 	}
 	@media (max-width: 720px) {
-		.coords {
-			display: none;
-		}
 		.mast .wrap {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 12px;
-			padding-block: 22px 14px;
+			gap: 14px;
+			padding-block: 24px 16px;
 		}
 		.side {
 			text-align: left;
+		}
+		.tagline {
+			font-size: 17px;
+			margin-bottom: 4px;
 		}
 	}
 </style>

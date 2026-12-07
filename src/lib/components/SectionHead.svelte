@@ -31,7 +31,7 @@
 		font-size: clamp(34px, 4.5vw, 56px);
 	}
 	a {
-		font: 500 13px/1 var(--f-ui);
+		font: var(--t-ui);
 		color: var(--accent);
 		white-space: nowrap;
 	}

@@ -25,11 +25,21 @@
 	const tones = ['ink', 'blue', 'orange'];
 	const tone = $derived(tones[[...post.slug].reduce((n, ch) => n + ch.charCodeAt(0), 0) % tones.length]);
 	const showCover = $derived(!post.image && variant === 'grid');
+
+	// List rows show more of the story than the dek. Excerpts are cut at a word count, so end at the
+	// last whole sentence rather than mid-sentence ("…Since 2023,").
+	const summary = $derived.by(() => {
+		if (variant !== 'list') return post.dek;
+		const text = post.excerpt.replace(/\s*(\[…\]|…|\.\.\.)\s*$/, '').trim();
+		if (/[.!?]["”’)]?$/.test(text)) return text;
+		const whole = text.match(/^[\s\S]*[.!?]["”’)]?(?=\s)/)?.[0];
+		return whole && whole.length >= 80 ? whole : post.dek;
+	});
 </script>
 
 <article class="story {variant}" class:no-img={!post.image}>
 	{#if variant === 'list'}
-		<div class="meta">
+		<div class="meta-col">
 			<span class="kicker">{post.kicker}</span>
 			{#each post.tickers as t (t)}<span class="sym">{t}</span>{/each}
 		</div>
@@ -53,8 +63,8 @@
 	<div class="copy">
 		{#if variant !== 'list' && !(showCover && coverIsKicker)}<span class="kicker">{post.kicker}</span>{/if}
 		<h3><a class="headline-link" href={post.href}>{post.title}</a></h3>
-		<p>{variant === 'list' ? post.excerpt.replace(/…$/, '') : post.dek}</p>
-		<Byline {post} date={variant === 'grid' ? false : 'short'} tickers={variant === 'grid'} />
+		<p>{summary}</p>
+		<Byline {post} tickers={variant === 'grid'} />
 	</div>
 </article>
 
@@ -171,7 +181,7 @@
 		grid-template-columns: 130px minmax(0, 1fr);
 		gap: 24px;
 	}
-	.meta {
+	.meta-col {
 		display: grid;
 		gap: 10px;
 		align-content: start;
@@ -223,7 +233,7 @@
 			grid-template-columns: minmax(0, 1fr);
 			gap: 12px;
 		}
-		.meta {
+		.meta-col {
 			display: flex;
 			align-items: center;
 			flex-wrap: wrap;

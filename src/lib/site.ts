@@ -4,6 +4,8 @@ import { authors as submittedAuthors } from './data/submissions.json';
 import { names as editedNames } from './data/editorial.json';
 
 export const ORIGIN = 'https://coveringcompanies.journalism.cuny.edu';
+/** Where the site lives now; the RSS feed links here. */
+export const SITE = 'https://tsijournal.com';
 
 /** Prefix a site-relative path with the deploy sub-path (empty in dev). */
 export const url = (path: string) => __BASE_PATH__ + path;
@@ -61,13 +63,25 @@ export const sections = ['news', 'companies', 'stocks-2', 'earnings', 'previews'
 	category
 );
 
-export function formatDate(iso: string, style: 'long' | 'short' = 'long') {
-	const d = new Date(iso.slice(0, 10) + 'T12:00:00');
-	return d.toLocaleDateString('en-US', {
-		month: 'short',
-		day: 'numeric',
-		...(style === 'long' ? { year: 'numeric' } : {})
-	});
+// One date style across the site, in AP style: "Dec. 3, 2026", "March 9, 2026", "Sept. 30, 2025".
+const AP_MONTHS = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+
+export function formatDate(iso: string) {
+	const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+	return `${AP_MONTHS[m - 1]} ${d}, ${y}`;
+}
+
+/** Today in New York, for the front-page masthead: "Monday, Dec. 7, 2026". */
+export function todayInNewYork(now = new Date()) {
+	const parts = new Intl.DateTimeFormat('en-US', {
+		timeZone: 'America/New_York',
+		weekday: 'long',
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit'
+	}).formatToParts(now);
+	const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+	return `${get('weekday')}, ${formatDate(`${get('year')}-${get('month')}-${get('day')}`)}`;
 }
 
 /** Strip a post down for list views, so pages don't ship full article HTML they never show. */

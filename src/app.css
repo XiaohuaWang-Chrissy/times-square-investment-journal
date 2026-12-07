@@ -1,6 +1,6 @@
 /* Cool paper and ink, with two accents: cobalt for text and links, CUNY orange (Pantone 1235 C) for fills —
-   the ticker, the rule over the nav and the newsroom band. Orange is never used for small text on paper,
-   where it would be too faint to read. */
+   the rule over the nav, the ticker label and the covers of stories without a photo. Orange is never used for
+   small text on paper, where it would be too faint to read; on the dark band it is the accent instead of cobalt. */
 :root {
 	--paper: #f4f5f2;
 	--surface: #ffffff;
@@ -21,10 +21,18 @@
 	--cover-blue: #1e3cc8;
 	--cover-blue-fg: #ffffff;
 
+	/* Gloock for the nameplate and headlines, Source Serif for reading, Geist for everything around
+	   the stories (navigation, labels, bylines, dates). Geist Mono appears only on the covers of
+	   stories without a photo. */
 	--f-display: 'Gloock', 'Times New Roman', Georgia, serif;
 	--f-text: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 	--f-ui: 'Geist', 'Helvetica Neue', Arial, system-ui, sans-serif;
 	--f-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+	/* The only Geist styles on the site. Labels are also uppercase with .06em tracking (see .label). */
+	--t-label: 600 11.5px/1.2 var(--f-ui);
+	--t-meta: 400 13px/1.45 var(--f-ui);
+	--t-ui: 500 14px/1.2 var(--f-ui);
 
 	--gutter: max(16px, env(safe-area-inset-left, 0px));
 	--gutter-r: max(16px, env(safe-area-inset-right, 0px));
@@ -44,7 +52,7 @@
 		--accent-soft: #1c2340;
 		--band: #050608;
 		--orange-soft: #3a2c0c;
-	--cover-ink: #1d232b;
+		--cover-ink: #1d232b;
 		color-scheme: dark;
 	}
 }
@@ -127,17 +135,26 @@ p {
 	padding-right: var(--gutter-r);
 }
 
-/* Shared story atoms, used across several components */
+/* Shared text styles, used across several components */
+.label,
 .kicker {
-	font: 600 11px/1 var(--f-ui);
-	letter-spacing: 0.12em;
+	font: var(--t-label);
+	letter-spacing: 0.06em;
 	text-transform: uppercase;
+	color: var(--muted);
+}
+.kicker {
 	color: var(--accent);
 }
+.meta {
+	font: var(--t-meta);
+	color: var(--muted);
+}
 .sym {
-	font: 500 11px/1 var(--f-mono);
+	font: var(--t-label);
 	letter-spacing: 0.04em;
-	padding: 4px 6px;
+	font-variant-numeric: tabular-nums;
+	padding: 3px 6px;
 	border-radius: 3px;
 	background: var(--accent-soft);
 	color: var(--accent);
@@ -158,4 +175,19 @@ p {
 	.headline-link {
 		transition: none;
 	}
+}
+
+/* Rows that scroll sideways on small screens (section menu, search filters): a soft fade at
+   an edge says there is more to swipe to. rail.ts sets the data attributes. */
+[data-rail] {
+	--fade-l: 0px;
+	--fade-r: 0px;
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+	mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+}
+[data-rail~='left'] {
+	--fade-l: 28px;
+}
+[data-rail~='right'] {
+	--fade-r: 28px;
 }

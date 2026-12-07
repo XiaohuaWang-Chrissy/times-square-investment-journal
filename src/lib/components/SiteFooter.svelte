@@ -19,7 +19,7 @@
 <style>
 	footer {
 		border-top: 1px solid var(--rule);
-		font: 400 13px/1.5 var(--f-ui);
+		font: var(--t-meta);
 		color: var(--muted);
 	}
 	.wrap {
@@ -30,7 +30,7 @@
 		align-items: start;
 	}
 	.fw {
-		font: 400 22px/1 var(--f-display);
+		font: 400 21px/1 var(--f-display);
 		color: var(--ink);
 		margin-bottom: 8px;
 	}

@@ -1,5 +1,5 @@
 import { posts } from '#lib/server/content.ts';
-import { ORIGIN } from '#lib/site.ts';
+import { SITE } from '#lib/site.ts';
 
 export const prerender = true;
 export const trailingSlash = 'never';
@@ -13,8 +13,8 @@ export function GET() {
 		.map(
 			(p) => `<item>
 	<title>${esc(p.title)}</title>
-	<link>${p.originalUrl}</link>
-	<guid isPermaLink="true">${p.originalUrl}</guid>
+	<link>${SITE}${p.href}</link>
+	<guid isPermaLink="true">${SITE}${p.href}</guid>
 	<pubDate>${new Date(p.date + 'T12:00:00-05:00').toUTCString()}</pubDate>
 	<dc:creator>${esc(p.author.name)}</dc:creator>
 	${p.categories.map((c) => `<category>${esc(c.name)}</category>`).join('')}
@@ -27,7 +27,7 @@ export function GET() {
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
 <channel>
 	<title>Times Square Investment Journal</title>
-	<link>${ORIGIN}/</link>
+	<link>${SITE}/</link>
 	<description>A take on business from Times Square</description>
 	<language>en-US</language>
 ${items}

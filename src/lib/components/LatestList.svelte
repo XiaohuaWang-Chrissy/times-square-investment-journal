@@ -5,12 +5,12 @@
 </script>
 
 <aside class="latest" aria-labelledby="h-latest">
-	<h2 id="h-latest">{title}</h2>
+	<h2 id="h-latest" class="label">{title}</h2>
 	<ol>
 		{#each posts as p (p.href)}
-			<li>
-				<time datetime={p.date}>{formatDate(p.date, 'short')}</time>
-				<a href={p.href}>{p.title}</a>
+			<li class="story">
+				<h3><a class="headline-link" href={p.href}>{p.title}</a></h3>
+				<time class="meta" datetime={p.date}>{formatDate(p.date)}</time>
 			</li>
 		{/each}
 	</ol>
@@ -24,10 +24,6 @@
 		align-self: start;
 	}
 	h2 {
-		font: 600 11px/1 var(--f-ui);
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--muted);
 		margin-bottom: 14px;
 	}
 	ol {
@@ -37,20 +33,11 @@
 	}
 	li {
 		display: grid;
-		grid-template-columns: 52px minmax(0, 1fr);
-		gap: 12px;
-		padding-block: 12px;
+		gap: 6px;
+		padding-block: 14px;
 		border-top: 1px solid var(--rule);
 	}
-	time {
-		font: 400 12px/1.5 var(--f-mono);
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	a {
-		font: 500 14.5px/1.35 var(--f-ui);
-	}
-	a:hover {
-		color: var(--accent);
+	h3 {
+		font: 400 18px/1.2 var(--f-display);
 	}
 </style>

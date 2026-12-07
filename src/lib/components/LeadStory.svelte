@@ -69,7 +69,7 @@
 		object-fit: cover;
 	}
 	figcaption {
-		font: 400 12px/1.4 var(--f-ui);
+		font: var(--t-meta);
 		color: var(--muted);
 		margin-top: 8px;
 	}

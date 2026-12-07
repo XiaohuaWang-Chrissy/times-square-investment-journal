@@ -24,7 +24,7 @@
 </script>
 
 <section aria-labelledby="h-archive">
-	<p class="eyebrow">{eyebrow}</p>
+	<p class="label eyebrow">{eyebrow}</p>
 	<SectionHead id="h-archive" level={1} {title} />
 
 	{#if posts.length}
@@ -46,10 +46,6 @@
 
 <style>
 	.eyebrow {
-		font: 500 11px/1 var(--f-ui);
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--muted);
 		margin-bottom: 12px;
 	}
 	.grid {
@@ -58,7 +54,8 @@
 		gap: 40px 32px;
 	}
 	.empty {
-		font: 400 15px/1.5 var(--f-ui);
+		font: var(--t-ui);
+		font-weight: 400;
 		color: var(--muted);
 	}
 	.pager {
@@ -68,7 +65,7 @@
 		margin-top: 48px;
 		padding-top: 16px;
 		border-top: 1px solid var(--rule);
-		font: 500 14px/1 var(--f-ui);
+		font: var(--t-ui);
 	}
 	.pager a {
 		color: var(--accent);
@@ -77,9 +74,8 @@
 		justify-self: end;
 	}
 	.count {
+		font: var(--t-meta);
 		color: var(--muted);
-		font-family: var(--f-mono);
-		font-size: 12px;
 	}
 	@media (max-width: 1080px) {
 		.grid {

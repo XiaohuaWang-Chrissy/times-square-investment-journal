@@ -36,7 +36,7 @@
 		<span class="kicker">{post.kicker}</span>
 		<h1>{post.title}</h1>
 		<p class="dek">{post.dek}</p>
-		<div class="meta">
+		<div class="byline-row">
 			<Byline {post} />
 			{#if post.tickers.length}
 				<div class="syms">{#each post.tickers as t (t)}<span class="sym">{t}</span>{/each}</div>
@@ -96,7 +96,7 @@
 		line-height: 1.45;
 		color: var(--ink-2);
 	}
-	.meta {
+	.byline-row {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
@@ -119,7 +119,7 @@
 		background: var(--rule);
 	}
 	figcaption {
-		font: 400 12px/1.4 var(--f-ui);
+		font: var(--t-meta);
 		color: var(--muted);
 		margin-top: 8px;
 	}
@@ -154,7 +154,7 @@
 		margin: 1.4em 0;
 	}
 	.body :global(figcaption) {
-		font: 400 12px/1.4 var(--f-ui);
+		font: var(--t-meta);
 		color: var(--muted);
 	}
 	/* Embedded charts and players: never wider than the column; video keeps a 16:9 frame. */
@@ -176,14 +176,14 @@
 	.body :global(table) {
 		display: block;
 		overflow-x: auto;
-		font: 400 14px/1.4 var(--f-ui);
+		font: var(--t-meta);
 		border-collapse: collapse;
 	}
 	.filed {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px 14px;
-		font: 500 13px/1 var(--f-ui);
+		font: var(--t-ui);
 		color: var(--muted);
 		padding-top: 16px;
 		border-top: 1px solid var(--rule);

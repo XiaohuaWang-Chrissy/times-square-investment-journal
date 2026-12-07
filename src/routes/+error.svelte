@@ -6,7 +6,7 @@
 <svelte:head><title>{page.status} | Times Square Investment Journal</title></svelte:head>
 
 <section class="err">
-	<p class="code">{page.status}</p>
+	<p class="label code">Error {page.status}</p>
 	<h1>{page.status === 404 ? 'We couldn’t find that page.' : 'Something went wrong.'}</h1>
 	<p>
 		{page.status === 404
@@ -28,7 +28,6 @@
 		max-width: 640px;
 	}
 	.code {
-		font: 500 13px/1 var(--f-mono);
 		color: var(--accent);
 	}
 	h1 {
@@ -43,7 +42,7 @@
 		gap: 12px 28px;
 	}
 	a {
-		font: 500 14px/1 var(--f-ui);
+		font: var(--t-ui);
 		color: var(--accent);
 	}
 </style>

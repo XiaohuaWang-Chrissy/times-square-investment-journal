@@ -3,6 +3,7 @@
 	import { replaceState } from '$app/navigation';
 	import { formatDate, sections, url } from '#lib/site.ts';
 	import { highlight, prepare, queryTerms, search, type SearchDoc } from '#lib/search.ts';
+	import { centerInRail, rail } from '#lib/rail.ts';
 
 	const PAGE = 20;
 	const filters = sections.filter((s) => s.slug !== 'news');
@@ -82,7 +83,7 @@
 			bind:this={input}
 			bind:value={q}
 			type="search"
-			placeholder="Company, ticker, reporter or topic"
+			placeholder="Company, ticker or reporter"
 			autocomplete="off"
 			spellcheck="false"
 		/>
@@ -93,8 +94,17 @@
 		<p class="note">The search index didn’t load. Check your connection and reload the page.</p>
 	{:else if terms.length && docs}
 		<div class="toolbar">
-			<div class="filters" role="group" aria-label="Filter by section">
-				<button type="button" class="chip" aria-pressed={section === 'all'} onclick={() => (section = 'all')}>
+			<!-- On phones the filters scroll sideways; a tapped one slides to the middle so the next ones show. -->
+			<div class="filters" role="group" aria-label="Filter by section" data-rail="" use:rail>
+				<button
+					type="button"
+					class="chip"
+					aria-pressed={section === 'all'}
+					onclick={(e) => {
+						section = 'all';
+						centerInRail(e.currentTarget);
+					}}
+				>
 					All <span class="n">{all.length}</span>
 				</button>
 				{#each filters as f (f.slug)}
@@ -103,7 +113,10 @@
 						class="chip"
 						aria-pressed={section === f.slug}
 						disabled={!counts[f.slug] && section !== f.slug}
-						onclick={() => (section = f.slug)}
+						onclick={(e) => {
+							section = f.slug;
+							centerInRail(e.currentTarget);
+						}}
 					>
 						{f.name} <span class="n">{counts[f.slug]}</span>
 					</button>
@@ -128,9 +141,9 @@
 				{#each results.slice(0, limit) as { doc, bodyOnly } (doc.h)}
 					<li class="result story">
 						<div class="copy">
-							<div class="meta">
+							<div class="result-head">
 								<span class="kicker">{doc.k}</span>
-								<time datetime={doc.dt}>{formatDate(doc.dt)}</time>
+								<time class="meta" datetime={doc.dt}>{formatDate(doc.dt)}</time>
 							</div>
 							<h2>
 								<a class="headline-link" href={doc.h}>
@@ -202,9 +215,11 @@
 		border: 0;
 		background: transparent;
 		color: var(--ink);
-		font: 400 clamp(22px, 3vw, 30px)/1.2 var(--f-text);
+		/* Sized so the placeholder fits on a phone; if a very narrow screen still cuts it, end it with … */
+		font: 400 clamp(17px, 2.4vw + 10px, 30px)/1.2 var(--f-text);
 		padding: 14px 12px;
 		outline: none;
+		text-overflow: ellipsis;
 	}
 	input::placeholder {
 		color: var(--muted);
@@ -236,14 +251,16 @@
 	}
 	.note,
 	.status {
-		font: 400 15px/1.5 var(--f-ui);
+		font: var(--t-ui);
+		font-weight: 400;
+		line-height: 1.5;
 		color: var(--ink-2);
 	}
 	.muted {
 		color: var(--muted);
 	}
 	.chip {
-		font: 500 13px/1 var(--f-ui);
+		font: var(--t-ui);
 		color: var(--ink-2);
 		background: var(--surface);
 		border: 1px solid var(--rule);
@@ -252,9 +269,13 @@
 		cursor: pointer;
 		white-space: nowrap;
 	}
-	.chip:hover:not(:disabled) {
-		border-color: var(--ink-2);
-		color: var(--ink);
+	/* Only on devices with a real pointer: a tap leaves :hover stuck on phones. The selected chip
+	   keeps its colours, or its light text would turn dark on its dark fill. */
+	@media (hover: hover) {
+		.chip:hover:not(:disabled, [aria-pressed='true']) {
+			border-color: var(--ink-2);
+			color: var(--ink);
+		}
 	}
 	.chip[aria-pressed='true'] {
 		background: var(--ink);
@@ -266,10 +287,9 @@
 		cursor: default;
 	}
 	.n {
-		font-family: var(--f-mono);
-		font-size: 11px;
-		margin-left: 4px;
-		opacity: 0.7;
+		margin-left: 3px;
+		font-variant-numeric: tabular-nums;
+		opacity: 0.6;
 	}
 	.toolbar {
 		display: flex;
@@ -288,11 +308,11 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		font: 500 13px/1 var(--f-ui);
+		font: var(--t-ui);
 		color: var(--muted);
 	}
 	select {
-		font: 500 13px/1 var(--f-ui);
+		font: var(--t-ui);
 		color: var(--ink);
 		background: var(--surface);
 		border: 1px solid var(--rule);
@@ -318,14 +338,10 @@
 		align-content: start;
 		min-width: 0;
 	}
-	.meta {
+	.result-head {
 		display: flex;
 		align-items: baseline;
 		gap: 12px;
-	}
-	.meta time {
-		font: 400 12px/1 var(--f-mono);
-		color: var(--muted);
 	}
 	h2 {
 		font: 400 24px/1.15 var(--f-display);
@@ -339,7 +355,7 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 4px 10px;
-		font: 400 13px/1.4 var(--f-ui);
+		font: var(--t-meta);
 		color: var(--muted);
 	}
 	.in-text {
@@ -364,7 +380,7 @@
 	}
 	.more {
 		justify-self: center;
-		font: 500 14px/1 var(--f-ui);
+		font: var(--t-ui);
 		color: var(--accent);
 		background: none;
 		border: 1px solid var(--rule);

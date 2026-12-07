@@ -6,11 +6,15 @@
 	import Ticker from '#lib/components/Ticker.svelte';
 	import Newsroom from '#lib/components/Newsroom.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
+	import { page } from '$app/state';
 	import { url } from '#lib/site.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
 	let stuck = $state(false);
+	// The front page gets the full masthead and the ticker; every other page a one-line header,
+	// so a story starts near the top of the screen.
+	const isHome = $derived(page.url.pathname === url('/'));
 </script>
 
 <svelte:head>
@@ -18,9 +22,9 @@
 	<link rel="alternate" type="application/rss+xml" title="Times Square Investment Journal" href={url('/feed.xml')} />
 </svelte:head>
 
-<Masthead bind:stuck />
-<SiteNav {stuck} />
-<Ticker posts={data.tickerPosts} />
+{#if isHome}<Masthead bind:stuck />{/if}
+<SiteNav stuck={isHome && stuck} compact={!isHome} />
+{#if isHome}<Ticker posts={data.tickerPosts} />{/if}
 
 <main class="wrap">
 	{@render children()}
